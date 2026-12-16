@@ -1,6 +1,6 @@
 # EduPredict
 
-Application Expo / React Native de suivi des étudiants, des cours, des notes, des présences et des risques académiques. Les données sont conservées en mémoire pendant l’exécution.
+Application Expo / React Native de préduction des reussites des étudiants en fonction des cours, des notes, des présences. Les données sont conservées en mémoire pendant l’exécution.
 
 ## Démarrer l’application
 
