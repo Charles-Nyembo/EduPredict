@@ -23,8 +23,7 @@ Les captures ci-dessous montrent les dix écrans demandés. Les fiches et résul
 | --- | --- |
 | Accueil — statistiques | ![Accueil — statistiques](docs/screenshots/01-accueil.png) |
 | Étudiants — liste, recherche et filtres | ![Étudiants — liste](docs/screenshots/02-etudiants.png) |
-| Étudiants — fiche | img width="643" height="372" alt="image" src="https://github.com/user-attachments/assets/e7271ad9-93f9-4900-aad1-6d4b72252b19" />
-) |
+| Étudiants — fiche |  ![Fiche étudiant](docs/screenshots/03-fiche-etudiant.png)|
 | Étudiants — formulaire | ![Formulaire étudiant](docs/screenshots/04-formulaire-etudiant.png) |
 | Cours — liste | ![Liste des cours](docs/screenshots/05-cours.png) |
 | Cours — détail | ![Détail du cours](docs/screenshots/06-detail-cours.png) |
