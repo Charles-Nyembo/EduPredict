@@ -1,32 +1,21 @@
-import { NativeTabs } from 'expo-router/native-tabs';
-import { useColorScheme } from 'react-native';
-
-import { Colors } from '@/constants/theme';
+import { Tabs } from 'expo-router';
+import { Platform, Text, type ColorValue } from 'react-native';
 
 export default function AppTabs() {
-  const scheme = useColorScheme();
-  const colors = Colors[scheme === 'dark' ? 'dark' : 'light'];
+  return <Tabs screenOptions={{ headerShown: false, tabBarActiveTintColor: '#2868E8', tabBarInactiveTintColor: '#718096', tabBarLabelStyle: { fontSize: 10, fontWeight: '600' }, tabBarItemStyle: { minWidth: 56, paddingHorizontal: 2 }, tabBarStyle: { height: Platform.OS === 'ios' ? 84 : 66, paddingTop: 8, paddingBottom: Platform.OS === 'ios' ? 24 : 8, borderTopColor: '#E3E8EF', backgroundColor: '#FFFFFF' } }}>
+    <Tabs.Screen name="index" options={{ title: 'Accueil', tabBarLabel: 'Accueil', tabBarIcon: ({ color, size }) => <TabIcon symbol="⌂" color={color} size={size} /> }} />
+    <Tabs.Screen name="etudiants/index" options={{ title: 'Étudiants', tabBarLabel: 'Étudiants', tabBarIcon: ({ color, size }) => <TabIcon symbol="◉" color={color} size={size} /> }} />
+    <Tabs.Screen name="cours/index" options={{ title: 'Cours', tabBarLabel: 'Cours', tabBarIcon: ({ color, size }) => <TabIcon symbol="▤" color={color} size={size} /> }} />
+    <Tabs.Screen name="notes/index" options={{ title: 'Notes', tabBarLabel: 'Notes', tabBarIcon: ({ color, size }) => <TabIcon symbol="＋" color={color} size={size} /> }} />
+    <Tabs.Screen name="presences/index" options={{ title: 'Appel', tabBarLabel: 'Appel', tabBarIcon: ({ color, size }) => <TabIcon symbol="✓" color={color} size={size} /> }} />
+    <Tabs.Screen name="predictions/index" options={{ title: 'Risques', tabBarLabel: 'Risques', tabBarIcon: ({ color, size }) => <TabIcon symbol="⌁" color={color} size={size} /> }} />
+    <Tabs.Screen name="etudiants/formulaire" options={{ href: null }} />
+    <Tabs.Screen name="predictions/resultat" options={{ href: null }} />
+    <Tabs.Screen name="etudiants/[id]" options={{ href: null }} />
+    <Tabs.Screen name="cours/[id]" options={{ href: null }} />
+  </Tabs>;
+}
 
-  return (
-    <NativeTabs
-      backgroundColor={colors.background}
-      indicatorColor={colors.backgroundElement}
-      labelStyle={{ selected: { color: colors.text } }}>
-      <NativeTabs.Trigger name="index">
-        <NativeTabs.Trigger.Label>Home</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon
-          src={require('@/assets/images/tabIcons/home.png')}
-          renderingMode="template"
-        />
-      </NativeTabs.Trigger>
-
-      <NativeTabs.Trigger name="explore">
-        <NativeTabs.Trigger.Label>Explore</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon
-          src={require('@/assets/images/tabIcons/explore.png')}
-          renderingMode="template"
-        />
-      </NativeTabs.Trigger>
-    </NativeTabs>
-  );
+function TabIcon({ symbol, color, size }: { symbol: string; color: ColorValue; size: number }) {
+  return <Text style={{ color, fontSize: size, fontWeight: '700' }}>{symbol}</Text>;
 }

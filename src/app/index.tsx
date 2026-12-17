@@ -1,98 +1,21 @@
-import * as Device from 'expo-device';
-import { Platform, StyleSheet } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+﻿import { router } from 'expo-router';
+import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Badge, C, Card, Header, Label, Screen, styles as uiStyles } from '@/components/ui';
+import { etudiants, notes } from '@/services/donnees';
 
-import { AnimatedIcon } from '@/components/animated-icon';
-import { HintRow } from '@/components/hint-row';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+const raccourcis = [['Étudiants', '◉', '/etudiants'], ['Cours', '▤', '/cours'], ['Notes', '＋', '/notes'], ['Appel', '✓', '/presences'], ['Risques', '⌁', '/predictions']] as const;
 
-function getDevMenuHint() {
-  if (Platform.OS === 'web') {
-    return <ThemedText type="small">use browser devtools</ThemedText>;
-  }
-  if (Device.isDevice) {
-    return (
-      <ThemedText type="small">
-        shake device or press <ThemedText type="code">m</ThemedText> in terminal
-      </ThemedText>
-    );
-  }
-  const shortcut = Platform.OS === 'android' ? 'cmd+m (or ctrl+m)' : 'cmd+d';
-  return (
-    <ThemedText type="small">
-      press <ThemedText type="code">{shortcut}</ThemedText>
-    </ThemedText>
-  );
+export default function Home() {
+  const moyenne = notes.length ? (notes.reduce((somme, note) => somme + note.valeur, 0) / notes.length).toFixed(1) : '—';
+  const aSuivre = etudiants.filter(e => e.risque === 'Élevé');
+  return <Screen><ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 28 }}>
+    <Header eyebrow={new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date())} title="Bonjour" />
+    <Card style={{ backgroundColor: C.navy, borderColor: C.navy, padding: 20 }}>
+      <Text style={{ fontSize: 12, color: '#D2DCE8', fontWeight: '700' }}>SEMESTRE 1</Text>
+      <Text style={{ fontSize: 25, fontWeight: '800', color: 'white', marginTop: 8, lineHeight: 31 }}>Suivi des étudiants</Text>
+      <View style={{ flexDirection: 'row', gap: 8, marginTop: 18 }}>{[['Étudiants', `${etudiants.length}`], ['Moyenne', `${moyenne}/20`], ['À suivre', `${aSuivre.length}`]].map(([titre, valeur]) => <View key={titre} style={{ flex: 1, minWidth: 0, backgroundColor: '#FFFFFF17', padding: 11, borderRadius: 12 }}><Text numberOfLines={1} style={{ color: '#D2DCE8', fontSize: 11 }}>{titre}</Text><Text adjustsFontSizeToFit numberOfLines={1} style={{ color: 'white', fontSize: 18, fontWeight: '800', marginTop: 3 }}>{valeur}</Text></View>)}</View>
+    </Card>
+    <Label>Accès rapide</Label><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>{raccourcis.map(([titre, icone, chemin]) => <Pressable key={titre} accessibilityRole="button" onPress={() => router.push(chemin as any)} style={({ pressed }) => [{ flexGrow: 1, flexBasis: '42%', minHeight: 84, backgroundColor: C.white, borderRadius: 16, padding: 14, borderWidth: 1, borderColor: C.line }, pressed && uiStyles.pressed]}><Text style={{ fontSize: 20, color: C.blue }}>{icone}</Text><Text style={{ fontWeight: '700', color: C.navy, marginTop: 7 }}>{titre}</Text></Pressable>)}</View>
+    <Label>À suivre</Label>{aSuivre.length ? aSuivre.map(e => <Pressable key={e.id} accessibilityRole="button" onPress={() => router.push(`/etudiants/${e.id}` as any)} style={({ pressed }) => pressed && uiStyles.pressed}><Card style={{ marginBottom: 9 }}><View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}><View style={{ flex: 1, minWidth: 0 }}><Text numberOfLines={1} style={{ fontWeight: '700', color: C.navy }}>{e.prenom} {e.nom}</Text><Text style={{ color: C.muted, fontSize: 12, marginTop: 4 }}>{e.moyenne}/20 · {e.presence}%</Text></View><Badge text="Élevé" color={C.red} /></View></Card></Pressable>) : <Text style={{ color: C.muted }}>Aucun.</Text>}
+  </ScrollView></Screen>;
 }
-
-export default function HomeScreen() {
-  return (
-    <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
-        <ThemedView style={styles.heroSection}>
-          <AnimatedIcon />
-          <ThemedText type="title" style={styles.title}>
-            Welcome to&nbsp;Expo
-          </ThemedText>
-        </ThemedView>
-
-        <ThemedText type="code" style={styles.code}>
-          get started
-        </ThemedText>
-
-        <ThemedView type="backgroundElement" style={styles.stepContainer}>
-          <HintRow
-            title="Try editing"
-            hint={<ThemedText type="code">src/app/index.tsx</ThemedText>}
-          />
-          <HintRow title="Dev tools" hint={getDevMenuHint()} />
-          <HintRow
-            title="Fresh start"
-            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
-          />
-        </ThemedView>
-
-        {Platform.OS === 'web' && <WebBadge />}
-      </SafeAreaView>
-    </ThemedView>
-  );
-}
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: 'center',
-    flexDirection: 'row',
-  },
-  safeArea: {
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    alignItems: 'center',
-    gap: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.three,
-    maxWidth: MaxContentWidth,
-  },
-  heroSection: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    gap: Spacing.four,
-  },
-  title: {
-    textAlign: 'center',
-  },
-  code: {
-    textTransform: 'uppercase',
-  },
-  stepContainer: {
-    gap: Spacing.three,
-    alignSelf: 'stretch',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.four,
-    borderRadius: Spacing.four,
-  },
-});
