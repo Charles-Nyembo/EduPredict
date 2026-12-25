@@ -1,0 +1,39 @@
+﻿rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null && request.auth.token.firebase.sign_in_provider in ['password', 'google.com', 'github.com'];
+    }
+    function isTeacher() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/utilisateurs/$(request.auth.uid))
+        && get(/databases/$(database)/documents/utilisateurs/$(request.auth.uid)).data.role == 'enseignant';
+    }
+    match /utilisateurs/{userId} {
+      allow read: if signedIn() && request.auth.uid == userId;
+      function validProfile() {
+        let data = request.resource.data;
+        return data.keys().hasOnly(['nom', 'prenom', 'email', 'role'])
+          && data.nom is string && data.prenom is string
+          && data.email == request.auth.token.get('email', '') && data.role == 'enseignant';
+      }
+      allow create, update: if signedIn() && request.auth.uid == userId && validProfile()
+        && (!exists(/databases/$(database)/documents/utilisateurs/$(userId)) || request.resource.data.role == resource.data.role);
+      allow delete: if signedIn() && request.auth.uid == userId;
+    }
+    match /{collectionName}/{documentId} {
+      function validData() {
+        let d = request.resource.data;
+        return (collectionName == 'promotions' && d.keys().hasOnly(['nom', 'annee']) && d.nom is string && d.annee is string)
+          || (collectionName == 'cours' && d.keys().hasOnly(['nom', 'credits', 'promotionId']) && d.nom is string && d.credits is int && d.credits > 0 && d.promotionId is string)
+          || (collectionName == 'etudiants' && d.keys().hasOnly(['matricule', 'nom', 'prenom', 'sexe', 'promotionId']) && d.matricule is string && d.nom is string && d.prenom is string && d.sexe in ['M', 'F'] && d.promotionId is string)
+          || (collectionName == 'notes' && d.keys().hasOnly(['type', 'valeur', 'date', 'etudiantId', 'coursId']) && d.type is string && d.valeur is number && d.valeur >= 0 && d.valeur <= 20 && d.date is string && d.etudiantId is string && d.coursId is string)
+          || (collectionName == 'presences' && d.keys().hasOnly(['date', 'present', 'etudiantId', 'coursId']) && d.date is string && d.present in ['Présent', 'Absent', 'Retard'] && d.etudiantId is string && d.coursId is string)
+          || (collectionName == 'predictions' && d.keys().hasOnly(['probabiliteEchec', 'niveau', 'facteurs', 'date', 'etudiantId']) && d.niveau in ['faible', 'moyen', 'eleve'] && d.probabiliteEchec is number && d.probabiliteEchec >= 0 && d.probabiliteEchec <= 1 && d.date is string && d.etudiantId is string);
+      }
+      allow read, delete: if isTeacher() && collectionName in ['promotions', 'cours', 'etudiants', 'notes', 'presences', 'predictions'];
+      allow create, update: if isTeacher() && validData();
+    }
+  }
+}
+

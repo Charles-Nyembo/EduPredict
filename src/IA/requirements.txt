@@ -1,0 +1,15 @@
+# Python 3.13
+fastapi==0.168.5
+uvicorn==0.35.0
+httpx==0.29.0
+ipykernel==7.4.0
+nbclient==0.11.0
+nbformat==5.11.1
+joblib==1.6.0
+matplotlib==3.11.2
+seaborn==0.13.2
+numpy==2.5.5
+pandas==3.1.2
+scikit-learn==1.10.0
+scipy==1.18.1
+threadpoolctl==3.8.0
