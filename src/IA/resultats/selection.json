@@ -1,0 +1,39 @@
+{
+  "modele": "Forêt aléatoire",
+  "fichier": "modeles/candidat.joblib",
+  "variables": [
+    "Previous Grades",
+    "Attendance Rate"
+  ],
+  "classe_positive": "Passed=Yes",
+  "graine": 42,
+  "sklearn": "1.10.0",
+  "reglage": {
+    "randomforestclassifier__max_depth": 8
+  },
+  "effectifs": {
+    "Apprentissage": {
+      "Effectif": 26348,
+      "Échec": 13178,
+      "Réussite": 13170
+    },
+    "Validation": {
+      "Effectif": 3764,
+      "Échec": 1882,
+      "Réussite": 1882
+    },
+    "Test": {
+      "Effectif": 7529,
+      "Échec": 3765,
+      "Réussite": 3764
+    }
+  },
+  "auc_validation": 0.5129107795650047,
+  "auc_test": 0.5007929317092239,
+  "ic95_auc": [
+    0.4871036705925905,
+    0.5130276056317424
+  ],
+  "signal_confirme": false,
+  "usage": "expérimental"
+}

@@ -1,0 +1,46 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "users": {
+      "$uid": {
+        ".read": "auth != null && auth.uid == $uid",
+        ".write": "auth != null && auth.uid == $uid"
+      }
+    },
+    "alertes": {
+      ".read": "auth != null && root.child('enseignants').child(auth.uid).val() === true",
+      "$etudiantId": {
+        ".write": "auth != null && root.child('enseignants').child(auth.uid).val() === true",
+        ".validate": "newData.hasChildren(['etudiantId', 'nom', 'prenom', 'niveau', 'moyenne', 'presence', 'date'])",
+        "etudiantId": {
+          ".validate": "newData.val() === $etudiantId"
+        },
+        "niveau": {
+          ".validate": "newData.val() === 'Élevé'"
+        },
+        "nom": {
+          ".validate": "newData.isString() && newData.val().length > 0"
+        },
+        "prenom": {
+          ".validate": "newData.isString() && newData.val().length > 0"
+        },
+        "cloturee": {
+          ".validate": "newData.isBoolean()"
+        },
+        "date": {
+          ".validate": "newData.isString() && newData.val().matches(/^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}[.][0-9]{3}Z$/)"
+        },
+        "moyenne": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 20"
+        },
+        "presence": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100"
+        },
+        "$autre": {
+          ".validate": false
+        }
+      }
+    }
+  }
+}
